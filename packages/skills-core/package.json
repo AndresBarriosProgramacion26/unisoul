@@ -1,0 +1,138 @@
+{
+  "name": "@unisoul-ai/skills-core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Pure skills engine primitives: frontmatter, scanning, path selection, planning, user bundles, licence gating, GitHub source client, diffing, search ranking, category taxonomy, reporting, community policy, and discovery feeds.",
+  "license": "Apache-2.0",
+  "author": "Unisoul",
+  "homepage": "https://github.com/unisoul-ai/unisoul/tree/main/packages/skills-core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unisoul-ai/unisoul.git",
+    "directory": "packages/skills-core"
+  },
+  "bugs": {
+    "url": "https://github.com/unisoul-ai/unisoul/issues"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./category-taxonomy": {
+      "types": "./dist/category-taxonomy.d.ts",
+      "import": "./dist/category-taxonomy.js"
+    },
+    "./community-policy": {
+      "types": "./dist/community-policy.d.ts",
+      "import": "./dist/community-policy.js"
+    },
+    "./dedupe": {
+      "types": "./dist/dedupe.d.ts",
+      "import": "./dist/dedupe.js"
+    },
+    "./discovery": {
+      "types": "./dist/discovery.d.ts",
+      "import": "./dist/discovery.js"
+    },
+    "./feeds": {
+      "types": "./dist/feeds/index.d.ts",
+      "import": "./dist/feeds/index.js"
+    },
+    "./feeds/github-topic": {
+      "types": "./dist/feeds/github-topic.d.ts",
+      "import": "./dist/feeds/github-topic.js"
+    },
+    "./feeds/licence-gate": {
+      "types": "./dist/feeds/licence-gate.d.ts",
+      "import": "./dist/feeds/licence-gate.js"
+    },
+    "./feeds/marketplace": {
+      "types": "./dist/feeds/marketplace.d.ts",
+      "import": "./dist/feeds/marketplace.js"
+    },
+    "./feeds/skills-sh": {
+      "types": "./dist/feeds/skills-sh.d.ts",
+      "import": "./dist/feeds/skills-sh.js"
+    },
+    "./feeds/types": {
+      "types": "./dist/feeds/types.d.ts",
+      "import": "./dist/feeds/types.js"
+    },
+    "./frontmatter": {
+      "types": "./dist/frontmatter.d.ts",
+      "import": "./dist/frontmatter.js"
+    },
+    "./github": {
+      "types": "./dist/github.d.ts",
+      "import": "./dist/github.js"
+    },
+    "./hash": {
+      "types": "./dist/hash.d.ts",
+      "import": "./dist/hash.js"
+    },
+    "./licence": {
+      "types": "./dist/licence.d.ts",
+      "import": "./dist/licence.js"
+    },
+    "./paths": {
+      "types": "./dist/paths.d.ts",
+      "import": "./dist/paths.js"
+    },
+    "./plan": {
+      "types": "./dist/plan.d.ts",
+      "import": "./dist/plan.js"
+    },
+    "./report": {
+      "types": "./dist/report.d.ts",
+      "import": "./dist/report.js"
+    },
+    "./scan": {
+      "types": "./dist/scan.d.ts",
+      "import": "./dist/scan.js"
+    },
+    "./search-ranking": {
+      "types": "./dist/search-ranking.d.ts",
+      "import": "./dist/search-ranking.js"
+    },
+    "./text-diff": {
+      "types": "./dist/text-diff.d.ts",
+      "import": "./dist/text-diff.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    },
+    "./user-bundle": {
+      "types": "./dist/user-bundle.d.ts",
+      "import": "./dist/user-bundle.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

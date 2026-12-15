@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "revoked",
+    "message": "release-notes-writer revision 2 was revoked."
+  },
+  "revocation": {
+    "revoked": true,
+    "revoked_at": "2026-11-20T00:00:00.000Z",
+    "reason_code": "security",
+    "message": "Revision 2 shipped a broken script. Use revision 3.",
+    "replacement_revision": 3
+  }
+}

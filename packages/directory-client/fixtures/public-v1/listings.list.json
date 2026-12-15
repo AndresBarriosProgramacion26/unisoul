@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "slug": "notion",
+      "name": "Notion",
+      "description": "Pages, databases and docs for notes and planning.",
+      "official": true,
+      "auth_class": "open_dcr",
+      "connect_ready": true,
+      "category": "productivity",
+      "use_case_tags": [
+        "docs",
+        "project-management"
+      ],
+      "icon_url": "https://www.unisoul.ai/icons/notion.svg",
+      "updated_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "slug": "resend",
+      "name": "Resend",
+      "description": "Send transactional and marketing email.",
+      "official": true,
+      "auth_class": "api_key",
+      "connect_ready": true,
+      "category": "email",
+      "use_case_tags": [
+        "email"
+      ],
+      "icon_url": null,
+      "updated_at": "2026-12-01T00:00:00.000Z"
+    }
+  ],
+  "next_cursor": "cursor-2"
+}

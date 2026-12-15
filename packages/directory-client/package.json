@@ -1,0 +1,53 @@
+{
+  "name": "@unisoul-ai/directory-client",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Read-only client for the Unisoul public directory API (/public/v1): listings, personas, soul.md, skills and verified skill bundle downloads. Ships contract fixtures for offline use.",
+  "license": "Apache-2.0",
+  "author": "Unisoul",
+  "homepage": "https://github.com/unisoul-ai/unisoul/tree/main/packages/directory-client#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unisoul-ai/unisoul.git",
+    "directory": "packages/directory-client"
+  },
+  "bugs": {
+    "url": "https://github.com/unisoul-ai/unisoul/issues"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./fixtures": {
+      "types": "./dist/fixtures.d.ts",
+      "import": "./dist/fixtures.js"
+    }
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "yaml": "2.9.1"
+  }
+}

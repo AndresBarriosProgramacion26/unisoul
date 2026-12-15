@@ -1,0 +1,170 @@
+{
+  "routes": [
+    {
+      "operation": "listDirectoryListings",
+      "method": "GET",
+      "path": "/public/v1/listings",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "120",
+        "X-RateLimit-Remaining": "119",
+        "X-RateLimit-Reset": "1796083200"
+      },
+      "body_file": "listings.list.json"
+    },
+    {
+      "operation": "getDirectoryListing",
+      "method": "GET",
+      "path": "/public/v1/listings/notion",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "120",
+        "X-RateLimit-Remaining": "119",
+        "X-RateLimit-Reset": "1796083200",
+        "ETag": "\"listing-notion-1\""
+      },
+      "body_file": "listings.notion.json"
+    },
+    {
+      "operation": "listPublicPersonas",
+      "method": "GET",
+      "path": "/public/v1/personas",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "120",
+        "X-RateLimit-Remaining": "119",
+        "X-RateLimit-Reset": "1796083200"
+      },
+      "body_file": "personas.list.json"
+    },
+    {
+      "operation": "getPublicPersona",
+      "method": "GET",
+      "path": "/public/v1/personas/launch-desk",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "120",
+        "X-RateLimit-Remaining": "119",
+        "X-RateLimit-Reset": "1796083200",
+        "ETag": "\"27cb7fcb9e7080ef090ded52073a465265dbc495e40e53158aa373847670fd92\""
+      },
+      "body_file": "personas.launch-desk.json"
+    },
+    {
+      "operation": "getPublicPersonaVersion",
+      "method": "GET",
+      "path": "/public/v1/personas/launch-desk/versions/2",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "ETag": "\"27cb7fcb9e7080ef090ded52073a465265dbc495e40e53158aa373847670fd92\"",
+        "Cache-Control": "public, max-age=3600"
+      },
+      "body_file": "personas.launch-desk.json"
+    },
+    {
+      "operation": "getPublicPersonaVersion",
+      "method": "GET",
+      "path": "/public/v1/personas/launch-desk/versions/1",
+      "status": 410,
+      "content_type": "application/json",
+      "headers": {},
+      "body_file": "personas.launch-desk.v1.revoked.json"
+    },
+    {
+      "operation": "getPublicPersonaSoulMd",
+      "method": "GET",
+      "path": "/public/v1/personas/launch-desk/soul.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "headers": {
+        "ETag": "\"27cb7fcb9e7080ef090ded52073a465265dbc495e40e53158aa373847670fd92\""
+      },
+      "body_file": "personas.launch-desk.soul.md"
+    },
+    {
+      "operation": "listPublicSkills",
+      "method": "GET",
+      "path": "/public/v1/skills",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "120",
+        "X-RateLimit-Remaining": "119",
+        "X-RateLimit-Reset": "1796083200"
+      },
+      "body_file": "skills.list.json"
+    },
+    {
+      "operation": "getPublicSkill",
+      "method": "GET",
+      "path": "/public/v1/skills/release-notes-writer",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "ETag": "\"4de2fd187caf5d7ca169a53f8cea0120dc3ea87f494cc5e7146c003eac7e032d\""
+      },
+      "body_file": "skills.release-notes-writer.json"
+    },
+    {
+      "operation": "getPublicSkillVersion",
+      "method": "GET",
+      "path": "/public/v1/skills/release-notes-writer/versions/3",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "ETag": "\"4de2fd187caf5d7ca169a53f8cea0120dc3ea87f494cc5e7146c003eac7e032d\""
+      },
+      "body_file": "skills.release-notes-writer.json"
+    },
+    {
+      "operation": "downloadSkillVersionBundle",
+      "method": "GET",
+      "path": "/public/v1/skills/release-notes-writer/versions/3/bundle",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "120",
+        "X-RateLimit-Remaining": "119",
+        "X-RateLimit-Reset": "1796083200",
+        "ETag": "\"4de2fd187caf5d7ca169a53f8cea0120dc3ea87f494cc5e7146c003eac7e032d\"",
+        "X-Manifest-Sha256": "4de2fd187caf5d7ca169a53f8cea0120dc3ea87f494cc5e7146c003eac7e032d",
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "body_file": "skills.release-notes-writer.v3.bundle.json"
+    },
+    {
+      "operation": "downloadSkillVersionBundle",
+      "method": "GET",
+      "path": "/public/v1/skills/release-notes-writer/versions/2/bundle",
+      "status": 410,
+      "content_type": "application/json",
+      "headers": {},
+      "body_file": "skills.release-notes-writer.v2.revoked.json"
+    },
+    {
+      "operation": "getPublicSkill",
+      "method": "GET",
+      "path": "/public/v1/skills/competitor-scan",
+      "status": 200,
+      "content_type": "application/json",
+      "headers": {
+        "ETag": "\"competitor-scan-1\""
+      },
+      "body_file": "skills.competitor-scan.json"
+    },
+    {
+      "operation": "downloadSkillVersionBundle",
+      "method": "GET",
+      "path": "/public/v1/skills/competitor-scan/versions/1/bundle",
+      "status": 403,
+      "content_type": "application/json",
+      "headers": {},
+      "body_file": "skills.competitor-scan.v1.bundle.403.json"
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:persona-spec:v0:knowledge-entry.schema.json",
+  "title": "Persona Knowledge Entry (Knowledge Spec v0)",
+  "description": "YAML frontmatter for one knowledge/<category>/<entry>.md file. Plain Markdown after the frontmatter is the entry body and is not part of this object. Unknown keys are preserved so Obsidian properties round-trip. A missing visibility normalizes to private. The alias published normalizes to public. Published entries (visibility public) default licence to CC-BY-4.0. Creators may override that default, including with a stricter licence. Private entries do not receive the default.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "knowledge_spec",
+    "id",
+    "title",
+    "type",
+    "category",
+    "summary",
+    "status",
+    "confidence",
+    "created",
+    "updated",
+    "version"
+  ],
+  "properties": {
+    "knowledge_spec": {
+      "type": "string",
+      "const": "0.1",
+      "description": "Knowledge specification version."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+$",
+      "description": "Stable key, unique within the persona, for example content/refresh-before-writing-new. Immutable once published. The category field is authoritative; the folder is a convenience."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "description": "Obsidian aliases. Legacy codes and old titles live here."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "strategy",
+        "framework",
+        "heuristic",
+        "policy",
+        "fact",
+        "research",
+        "example",
+        "observation"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Free text. A suggested taxonomy is per persona. Authoritative over the folder name."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 },
+      "description": "Obsidian tags."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "One line, reused verbatim in KNOWLEDGE.md. The brief name description is accepted as an alias when summary is absent."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Optional longer description. When summary is absent, parsers copy description into summary."
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "Why the claim holds. The body heading ## Rationale may carry the same material; frontmatter is the machine-readable copy."
+    },
+    "applies_when": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 400 }
+    },
+    "avoid_when": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 400 }
+    },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "description": "Skill slugs that execute the play. A warning, not an error, when they are not pinned on the persona."
+    },
+    "apps": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "description": "App slugs the play needs. A warning, not an error, when they are not declared on the persona."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["untested", "testing", "supported", "mixed", "refuted", "superseded"]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["low", "medium", "high"],
+      "description": "Evidence quality. Independent of status. A credible source is not proof the play works here."
+    },
+    "evidence_basis": {
+      "type": "string",
+      "enum": ["external", "own", "external+own", "imported"]
+    },
+    "created": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO date. Obsidian reads this as a date."
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO date. The alias modified is accepted when updated is absent."
+    },
+    "reviewed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "review_by": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO date. Due for review when this date is in the past. Required when status is testing. The alias review_after is accepted when review_by is absent."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Incremented on every substantive change. Used later for optimistic concurrency."
+    },
+    "visibility": {
+      "type": "string",
+      "enum": ["public", "private"],
+      "description": "Public entries may be published in the persona bundle. Private entries never leave the instance. Missing means private. The alias published normalizes to public."
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "default": "CC-BY-4.0",
+      "description": "Licence of this entry's own text. When visibility is public and this field is omitted, the licence is CC-BY-4.0. A creator may override it with any other licence, including a stricter one (for example CC-BY-NC-4.0 or CC-BY-ND-4.0). The override is stored as written and governs forks. Private entries omit the field until they are published. This default does not change a source's licence."
+    },
+    "authors": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Dated outcomes. Published entries carry sanitised summaries only, with no private client figures.",
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "related": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relation" }
+    },
+    "supersedes": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160
+    },
+    "superseded_by": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "description": "Required when status is superseded. Entries are not deleted."
+    },
+    "refuted_reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Required when status is refuted, so a play is not quietly rediscovered."
+    },
+    "forked_from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Set when a fork copies the entry: @owner/persona#id@version. Layer B is never copied."
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["title", "use"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "publisher": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "published": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "accessed": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "licence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "SPDX identifier or the literal unknown. This is the source's licence, not a default for the entry."
+        },
+        "use": {
+          "type": "string",
+          "enum": ["summarised", "quoted", "adapted", "linked"]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["date", "outcome", "summary"],
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "kind": {
+          "type": "string",
+          "enum": ["external", "experiment", "observation", "expert_judgement", "imported"]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["supports", "contradicts", "mixed", "inconclusive"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Published summaries stay free of private client figures, named accounts, and absolute site metrics."
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Optional pointer to a private observation id. The observation itself stays in the instance overlay."
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rel"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "rel": {
+          "type": "string",
+          "enum": [
+            "supports",
+            "contradicts",
+            "refines",
+            "complements",
+            "depends_on",
+            "tested_by",
+            "supersedes",
+            "superseded_by"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "testing" } },
+        "required": ["status"]
+      },
+      "then": { "required": ["review_by"] }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "supported" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["evidence"],
+        "properties": {
+          "evidence": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome"],
+              "properties": { "outcome": { "const": "supports" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "mixed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["evidence"],
+        "properties": {
+          "evidence": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome"],
+              "properties": { "outcome": { "const": "mixed" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "refuted" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["refuted_reason", "evidence"],
+        "properties": {
+          "evidence": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome"],
+              "properties": { "outcome": { "const": "contradicts" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "superseded" } },
+        "required": ["status"]
+      },
+      "then": { "required": ["superseded_by"] }
+    }
+  ]
+}

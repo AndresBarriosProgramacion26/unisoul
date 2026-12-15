@@ -1,0 +1,49 @@
+{
+  "slug": "competitor-scan",
+  "name": "Competitor scan",
+  "description": "List what rival pages changed since last week.",
+  "category": "research",
+  "revision": 1,
+  "publisher_kind": "community",
+  "app_relations": [],
+  "licence": {
+    "license_spdx": "Apache-2.0",
+    "license_evidence": "LICENSE file",
+    "redistributable": false,
+    "distribution": "source_fetch",
+    "attribution": "example-org/marketing-skills @ 4f1c2a9 competitor-scan/SKILL.md (Apache-2.0)",
+    "source_repo_url": "https://github.com/example-org/marketing-skills",
+    "source_commit_sha": "4f1c2a9e8d7b6c5a4f3e2d1c0b9a8f7e6d5c4b3a",
+    "source_path": "competitor-scan/SKILL.md"
+  },
+  "scan": {
+    "status": "clean",
+    "contains_scripts": false,
+    "finding_count": 0,
+    "scanned_at": "2026-12-01T00:00:00.000Z",
+    "scanner_version": "skills-core@0"
+  },
+  "moderation": {
+    "status": "approved",
+    "reviewed_at": "2026-12-01T00:00:00.000Z",
+    "reason": null
+  },
+  "updated_at": "2026-12-01T00:00:00.000Z",
+  "manifest_sha256": "74724996f2d0cfe3ee44b7a8754d1059610662c09b8e8469e3f9713e54fa57b6",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 109,
+      "sha256": "4cdc2cddd5515a49ff900ed820263ab074b9eac8551819ca21cb8063d4aaf436",
+      "kind": "skill",
+      "mime_type": "text/markdown"
+    }
+  ],
+  "revocation": {
+    "revoked": false,
+    "revoked_at": null,
+    "reason_code": null,
+    "message": null,
+    "replacement_revision": null
+  }
+}

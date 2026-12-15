@@ -1,0 +1,196 @@
+# @unisoul-ai/mcp-local
+
+A local MCP server over stdio, so an Agent (Claude Code, Cursor, OpenClaw, Hermes) can use local personas without a Unisoul account. It sits on `PersonaLibrary` and `KnowledgeService` from [`@unisoul-ai/engine`](../engine) and reads the public directory through [`@unisoul-ai/directory-client`](../directory-client). Most people run it through [`@unisoul-ai/cli`](../cli) as `unisoul mcp`; install this package directly only to embed the server in your own program.
+
+Everything is plain files under the library root. No database, no sign-in, no hosted Connect. The local server does not install or connect apps: a persona can name the apps it uses, and connecting them is part of hosted Unisoul.
+
+## Install
+
+```sh
+npm install @unisoul-ai/mcp-local
+```
+
+Node.js 22.14 or later. ESM only. Licensed under Apache-2.0.
+
+## Start it
+
+```sh
+npx -y @unisoul-ai/cli mcp                      # published CLI
+# or, from a checkout:
+pnpm --filter @unisoul-ai/cli... build
+node packages/cli/dist/bin.js mcp            # same as `unisoul mcp`
+```
+
+The server speaks MCP on stdin and stdout and writes diagnostics to stderr.
+
+## Settings
+
+| Variable                       | Meaning                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| `UNISOUL_HOME`                 | Library root. Defaults to `~/.unisoul`. A leading `~` is expanded.                     |
+| `UNISOUL_DIRECTORY_URL`        | Origin of a live directory. The public directory API is not served yet.                |
+| `UNISOUL_DIRECTORY_FIXTURES=1` | Answer directory tools from the bundled contract fixtures. Offline. Wins over the URL. |
+
+With neither directory setting, the four directory tools return `directory_not_configured` and make no network call. Local persona and knowledge tools always work.
+
+`unisoul mcp` also takes `--home <dir>`, `--fixtures` and `--base-url <url>`.
+
+Personas live at `<UNISOUL_HOME>/workspaces/local/personas/<slug>/`. To try the Andi fixture:
+
+```sh
+mkdir -p ~/.unisoul/workspaces/local/personas
+cp -r packages/persona-spec/fixtures/andi-seo-aeo-cmo ~/.unisoul/workspaces/local/personas/
+```
+
+## Claude Code
+
+Add it from a terminal (replace the path with your checkout):
+
+```sh
+claude mcp add unisoul --env UNISOUL_DIRECTORY_FIXTURES=1 -- node /path/to/unisoul/packages/cli/dist/bin.js mcp
+```
+
+Or put this in `.mcp.json` at the project root:
+
+```json
+{
+  "mcpServers": {
+    "unisoul": {
+      "command": "node",
+      "args": ["/path/to/unisoul/packages/cli/dist/bin.js", "mcp"],
+      "env": {
+        "UNISOUL_HOME": "~/.unisoul",
+        "UNISOUL_DIRECTORY_FIXTURES": "1"
+      }
+    }
+  }
+}
+```
+
+## Cursor
+
+Put this in `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for every project:
+
+```json
+{
+  "mcpServers": {
+    "unisoul": {
+      "command": "node",
+      "args": ["/path/to/unisoul/packages/cli/dist/bin.js", "mcp"],
+      "env": {
+        "UNISOUL_HOME": "~/.unisoul",
+        "UNISOUL_DIRECTORY_FIXTURES": "1"
+      }
+    }
+  }
+}
+```
+
+Leave out `UNISOUL_DIRECTORY_FIXTURES` to keep directory tools off. With the published CLI, use `"command": "npx"` and `"args": ["-y", "@unisoul-ai/cli", "mcp"]` instead of the checkout path.
+
+## Tools
+
+| Tool                      | What it does                                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `list_personas`           | List the personas in the local library. With `query`, find one from what the person remembers.                                  |
+| `get_persona`             | Read one persona: `SOUL.md` in full, the knowledge index, and an adoption receipt. With `skill`, read one pinned skill's files. |
+| `validate_persona`        | Check a persona without changing it.                                                                                            |
+| `create_persona`          | Create a persona. Knowledge entries pass the sensitive-content checks.                                                          |
+| `update_persona`          | Change fields. `skills` and `apps` replace the whole list.                                                                      |
+| `knowledge_search`        | Search knowledge. Returns summaries. With no query or filter, also returns the index.                                           |
+| `knowledge_get`           | Read one entry in full.                                                                                                         |
+| `knowledge_write`         | `create`, `refine` or `record_evidence`, all through `KnowledgeService`.                                                        |
+| `directory_list_personas` | List public personas.                                                                                                           |
+| `directory_fetch_persona` | Save a public persona into the local library. Revoked versions are refused.                                                     |
+| `directory_list_skills`   | List public skills with licence and scan status.                                                                                |
+| `directory_pin_skill`     | Download, verify and pin one skill revision. Revoked and source-fetch-only skills are refused.                                  |
+
+Every name comes from one table, [`src/tool-names.ts`](src/tool-names.ts). Public tool naming is still open; the current proposal is the prefix `unisoul_`. Hosted `aa__*` tools are a separate catalogue.
+
+### Finding a persona
+
+`list_personas` with a `query` ranks personas by plain word matching across names, descriptions, missions, skill names, knowledge titles and sources. A word the person wrote as a name ("Postiz") counts double. No model is involved, so the same query gives the same answer.
+
+```json
+{
+  "query": "the persona based on Postiz's go-to-market",
+  "terms": ["postiz", "go", "market"],
+  "confidence": "strong",
+  "matches": [
+    {
+      "slug": "relay",
+      "name": "Relay · Trend-Led Distribution Desk",
+      "library": "local",
+      "matched_terms": ["postiz"],
+      "missed_terms": ["go", "market"],
+      "matched_because": "skill \"postiz-shorts-playbook\""
+    }
+  ],
+  "next": { "tool": "get_persona", "arguments": { "persona": "relay" } }
+}
+```
+
+`confidence` is `strong` when one persona clearly leads, `weak` when the Agent should check with the person, and `none` when nothing matched.
+
+### Adoption receipt
+
+`get_persona` labels what it returned so an Agent does not claim more than it loaded:
+
+```json
+{
+  "summary": "Soul: returned in full. Knowledge: 4 entries indexed, none loaded. Skills: 1 pinned, 1 referenced only; no skill files loaded. Apps: none.",
+  "soul": { "delivery": "full", "file": "SOUL.md" },
+  "knowledge": {
+    "delivery": "index_only",
+    "entries": 4,
+    "loaded_entries": 0,
+    "next": [
+      {
+        "tool": "knowledge_search",
+        "arguments": { "persona": "andi-seo-aeo-cmo", "query": "<topic>" }
+      }
+    ]
+  },
+  "skills": {
+    "pinned": 1,
+    "referenced": 1,
+    "items": [
+      {
+        "slug": "release-notes-writer",
+        "state": "pinned",
+        "loaded": false,
+        "next": {
+          "tool": "get_persona",
+          "arguments": { "persona": "andi-seo-aeo-cmo", "skill": "release-notes-writer" }
+        }
+      },
+      {
+        "slug": "launch-plan",
+        "state": "referenced",
+        "loaded": false,
+        "next": {
+          "tool": "directory_pin_skill",
+          "arguments": { "persona": "andi-seo-aeo-cmo", "skill": "launch-plan" }
+        }
+      }
+    ]
+  }
+}
+```
+
+### Errors
+
+A tool that fails returns `isError: true` and `{ "error": { "code", "message", "details" } }`. Common codes: `persona_not_found`, `invalid_arguments`, `knowledge_sensitive_blocked`, `knowledge_needs_review`, `directory_not_configured`, `revoked`, `source_fetch_required`.
+
+Knowledge writes that hold secrets, credentials or personal data are refused. Writes that look like client names or private figures are refused until rewritten in general terms. Agent-written entries are always private and are stored outside the persona folder, so they are never exported with it.
+
+## Use as a library
+
+```ts
+import { createLocalMcpServer, serveStreams } from '@unisoul-ai/mcp-local';
+
+const server = createLocalMcpServer({ env: process.env });
+await serveStreams(server, process.stdin, process.stdout);
+```
+
+No dependency on any app, or on `config`, `db`, `auth` or `crypto`. JSON-RPC types and helpers live in `src/jsonrpc.ts` (no dependency on the hosted Gateway's `mcp-core`); there is no MCP SDK dependency.

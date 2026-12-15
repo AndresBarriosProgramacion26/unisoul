@@ -1,0 +1,52 @@
+{
+  "name": "@unisoul-ai/engine",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local Persona engine: create, read, update, validate and pin skills for personas stored as plain files (SOUL.md, pinned skills, declared apps, optional KNOWLEDGE.md and knowledge/). No database, no hosted Connect.",
+  "license": "Apache-2.0",
+  "author": "Unisoul",
+  "homepage": "https://github.com/unisoul-ai/unisoul/tree/main/packages/engine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unisoul-ai/unisoul.git",
+    "directory": "packages/engine"
+  },
+  "bugs": {
+    "url": "https://github.com/unisoul-ai/unisoul/issues"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@unisoul-ai/knowledge": "workspace:*",
+    "@unisoul-ai/persona-spec": "workspace:*",
+    "@unisoul-ai/skills-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

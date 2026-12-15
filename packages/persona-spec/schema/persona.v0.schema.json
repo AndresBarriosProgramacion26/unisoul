@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:persona-spec:v0:persona.schema.json",
+  "title": "Portable Persona Document (Spec v0)",
+  "description": "Host-neutral, portable Agent Persona blueprint: identity, mission, soul/instructions, pinned skills, and declared app requirements. Personas intentionally do not embed schedules, credentials, or private memory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec_version", "slug", "name", "mission", "soul", "skills", "apps"],
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "const": "0.1",
+      "description": "Persona specification version. v0 documents use '0.1'."
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "URL-safe lowercase identifier for the persona."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Human-readable persona display name."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Optional short summary describing what the persona does."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["private", "public"],
+      "description": "Visibility of this persona version. private is the default. public is a human-confirmed release. Parsers also accept the deprecated aliases draft and incomplete (private) and published (public)."
+    },
+    "revision": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Monotonic version revision number."
+    },
+    "sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Deterministic SHA-256 hash of canonical persona version content."
+    },
+    "published_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO-8601 timestamp when this revision was published."
+    },
+    "appearance": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/iconAppearance" },
+        { "$ref": "#/$defs/imageAppearance" }
+      ],
+      "description": "Optional visual appearance (curated icon, emoji, or HTTPS image URL)."
+    },
+    "mission": {
+      "$ref": "#/$defs/mission"
+    },
+    "soul": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/soul" }]
+    },
+    "skills": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/skillRef" },
+      "description": "Ordered list of skills pinned by this persona."
+    },
+    "apps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/appRef" },
+      "description": "Declared apps this persona requires or works with (never carries credentials)."
+    },
+    "knowledge": {
+      "description": "Optional link to KNOWLEDGE.md. A string is the index path (usually KNOWLEDGE.md). An object is the same pin with an optional entry count and hash. Absent on personas without knowledge. It does not embed entry bodies.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["index"],
+          "properties": {
+            "index": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Relative path of the knowledge index, usually KNOWLEDGE.md."
+            },
+            "entries": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Count of indexed entries at this pin."
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Hash of the pinned public entry set."
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "iconAppearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "bg"],
+      "properties": {
+        "kind": { "const": "icon" },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "icon_id": {
+          "type": "string",
+          "enum": [
+            "sparkles",
+            "compass",
+            "code",
+            "pen",
+            "megaphone",
+            "chart",
+            "briefcase",
+            "book",
+            "shield",
+            "rocket",
+            "bolt",
+            "globe"
+          ]
+        },
+        "bg": {
+          "type": "string",
+          "enum": ["#7FE3C5", "#37C6A4", "#121826", "#F5FBF8", "#78A9FF"]
+        }
+      },
+      "oneOf": [{ "required": ["emoji"] }, { "required": ["icon_id"] }]
+    },
+    "imageAppearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "image_url"],
+      "properties": {
+        "kind": { "const": "image" },
+        "image_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        }
+      }
+    },
+    "mission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal"],
+      "properties": {
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Primary outcome the persona pursues."
+        },
+        "context": {
+          "type": "string",
+          "description": "Optional domain or operating context."
+        },
+        "audience": {
+          "type": "string",
+          "description": "Who the persona is designed for."
+        },
+        "success_criteria": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Observable outcomes that indicate success."
+        },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Operating constraints the persona must respect."
+        }
+      }
+    },
+    "soulSkillStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill_slug", "when"],
+      "properties": {
+        "skill_slug": { "type": "string", "minLength": 1 },
+        "when": { "type": "string", "minLength": 1 },
+        "order": { "type": "number" },
+        "apps": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "soul": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string" },
+        "instructions": { "type": "string" },
+        "objectives": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "skill_orchestration": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/soulSkillStep" }
+        },
+        "guardrails": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "required_inputs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "output_standard": { "type": "string" },
+        "routines": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "skillRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill_slug"],
+      "properties": {
+        "skill_slug": { "type": "string", "minLength": 1 },
+        "name": { "type": ["string", "null"] },
+        "description": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "appRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app_slug", "relation"],
+      "properties": {
+        "app_slug": { "type": "string", "minLength": 1 },
+        "relation": {
+          "type": "string",
+          "enum": ["requires", "works_with"]
+        },
+        "connectable": { "type": "boolean" },
+        "note": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "source_fetch_required",
+    "message": "This skill is licensed for source fetch only. Fetch it from the publisher repository."
+  },
+  "licence": {
+    "license_spdx": "Apache-2.0",
+    "license_evidence": "LICENSE file",
+    "redistributable": false,
+    "distribution": "source_fetch",
+    "attribution": "example-org/marketing-skills @ 4f1c2a9 competitor-scan/SKILL.md (Apache-2.0)",
+    "source_repo_url": "https://github.com/example-org/marketing-skills",
+    "source_commit_sha": "4f1c2a9e8d7b6c5a4f3e2d1c0b9a8f7e6d5c4b3a",
+    "source_path": "competitor-scan/SKILL.md"
+  }
+}

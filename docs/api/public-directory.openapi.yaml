@@ -1,0 +1,1162 @@
+openapi: 3.1.0
+info:
+  title: Unisoul Public Directory API (Draft v1)
+  version: 1.0.0-draft
+  summary: Versioned public directory contract for listings, personas, skills, bundle downloads, publishing, and revocation.
+  description: |
+    Draft OpenAPI contract for the public Unisoul Directory API.
+    This API serves both the hosted platform and standalone/self-hosted Persona engines
+    (`@unisoul-ai/persona-spec` and `@unisoul-ai/skills-core`).
+
+    ## CORS
+    - **Public read endpoints** (`GET`, `HEAD`, `OPTIONS` under `/public/v1/*`):
+      `Access-Control-Allow-Origin: *`
+      `Access-Control-Allow-Methods: GET, HEAD, OPTIONS`
+      `Access-Control-Expose-Headers: ETag, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After, X-Manifest-Sha256, X-Request-Id`
+    - **Authenticated write endpoints** (`POST` publish/revoke):
+      Bearer token authentication only (no cookies, `Access-Control-Allow-Credentials` is never sent).
+      `Access-Control-Allow-Headers: Authorization, Content-Type, X-Request-Id`.
+
+    ## Rate limits
+    Every response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (Unix epoch seconds).
+    Rate-limited responses return `429 Too Many Requests` with `Retry-After`.
+    Default tiers (subject to operator tuning):
+    - Anonymous read: 120 req/min per IP (bundle download: 30 req/min per IP)
+    - Authenticated read: 600 req/min per token
+    - Publish / write: 10 req/hour (burst 3 req/min) per account
+    - Device auth polling: honors `interval` (5s) per RFC 8628
+
+    ## Security & Content Trust
+    - No user credentials, OAuth tokens, or private memory ever travel in directory responses or bundles.
+    - Server-side scanning, licence gating, and moderation remain authoritative on every publish.
+    - Revoked versions fail closed (`410 Gone` on bundle download) and appear in `/public/v1/revocations`.
+
+servers:
+  - url: https://api.unisoul.ai
+    description: Production public directory (provisional domain; configurable per environment)
+
+tags:
+  - name: Listings
+    description: Public app and MCP server directory listings (metadata only, no managed credentials).
+  - name: Personas
+    description: Versioned public Personas, portable soul.md exports, and publishing.
+  - name: Skills
+    description: Versioned public Skills, whole-version bundle downloads, and publishing.
+  - name: Revocations
+    description: Version revocation feed and owner/moderator revocation endpoints.
+  - name: Auth
+    description: OAuth 2.0 Device Authorization Grant (RFC 8628) for CLI and external publishers.
+
+paths:
+  /public/v1/listings:
+    get:
+      tags: [Listings]
+      operationId: listDirectoryListings
+      summary: Search and browse public directory app listings
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - name: tag
+          in: query
+          description: Filter by controlled use-case tag slug.
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: official
+          in: query
+          description: >-
+            When true, return only listings whose publisher_kind is `official`.
+            `unisoul_hosted` and `community` listings are not official.
+          schema:
+            type: boolean
+        - name: publisher_kind
+          in: query
+          description: Filter by publisher label.
+          schema:
+            type: string
+            enum: [official, community, unisoul_hosted]
+        - name: connect_ready
+          in: query
+          description: Filter by hosted Connect readiness metadata.
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Paginated list of public app listings.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PublicListingSummary'
+                  next_cursor:
+                    type: [string, 'null']
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/listings/{slug}:
+    get:
+      tags: [Listings]
+      operationId: getDirectoryListing
+      summary: Get one public app listing by slug
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+      responses:
+        '200':
+          description: Public app listing detail.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicListingDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/personas:
+    get:
+      tags: [Personas]
+      operationId: listPublicPersonas
+      summary: Search and browse published public Personas
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - name: app
+          in: query
+          description: Filter by declared app slug.
+          schema:
+            type: string
+        - name: skill
+          in: query
+          description: Filter by pinned skill slug.
+          schema:
+            type: string
+        - name: official
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Paginated list of published Personas.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PublicPersonaSummary'
+                  next_cursor:
+                    type: [string, 'null']
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+    post:
+      tags: [Personas]
+      operationId: publishPublicPersona
+      summary: Publish a new Persona or a new immutable revision of an owned Persona
+      description: |
+        Requires a Personal Access Token or Device Login bearer token with scope `personas:publish`.
+        The server validates the Persona Spec v0 document, verifies all pinned skills resolve to public
+        non-revoked skill versions, checks fork-lineage licence rules, and runs moderation/scanning.
+      security:
+        - BearerPatOrDeviceToken: [personas:publish]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishPersonaRequest'
+      responses:
+        '201':
+          description: Persona revision published (or accepted into moderation review).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPersonaVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/personas/{slug}:
+    get:
+      tags: [Personas]
+      operationId: getPublicPersona
+      summary: Get the latest published version of a public Persona
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+      responses:
+        '200':
+          description: Latest published Persona version.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPersonaVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Revoked'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/personas/{slug}/versions/{revision}:
+    get:
+      tags: [Personas]
+      operationId: getPublicPersonaVersion
+      summary: Get a specific immutable revision of a public Persona
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Revision'
+      responses:
+        '200':
+          description: Immutable Persona version record.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=3600
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPersonaVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Revoked'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/personas/{slug}/soul.md:
+    get:
+      tags: [Personas]
+      operationId: getPublicPersonaSoulMd
+      summary: Download the portable soul.md document for a public Persona
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - name: revision
+          in: query
+          description: Optional pinned revision number; defaults to latest published revision.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Portable soul.md (Persona Spec v0).
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            text/markdown; charset=utf-8:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Revoked'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/personas/{slug}/versions/{revision}/revoke:
+    post:
+      tags: [Revocations, Personas]
+      operationId: revokePublicPersonaVersion
+      summary: Revoke a published Persona revision (owner or moderator)
+      security:
+        - BearerPatOrDeviceToken: [versions:revoke]
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeVersionRequest'
+      responses:
+        '200':
+          description: Persona revision revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevocationInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /public/v1/skills:
+    get:
+      tags: [Skills]
+      operationId: listPublicSkills
+      summary: Search and browse published public Skills
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: app
+          in: query
+          description: Filter by related app slug.
+          schema:
+            type: string
+        - name: publisher_kind
+          in: query
+          schema:
+            type: string
+            enum: [official, community, by_agent_anything]
+        - name: redistributable
+          in: query
+          description: When true, return only skills whose licence allows whole-bundle download.
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Paginated list of public Skills.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PublicSkillSummary'
+                  next_cursor:
+                    type: [string, 'null']
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+    post:
+      tags: [Skills]
+      operationId: publishPublicSkill
+      summary: Publish a new Skill or new immutable revision from an external client
+      description: |
+        Requires a Personal Access Token or Device Login bearer token with scope `skills:publish`.
+        The server runs frontmatter validation, licence gating, security scanning (secrets, injection,
+        scripts, size limits), and community moderation policy (`auto_publish`, `hold_for_review`, or `reject`).
+      security:
+        - BearerPatOrDeviceToken: [skills:publish]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishSkillRequest'
+      responses:
+        '201':
+          description: Skill version published or held for moderation review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSkillVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/skills/{slug}:
+    get:
+      tags: [Skills]
+      operationId: getPublicSkill
+      summary: Get the latest published version metadata for a public Skill
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+      responses:
+        '200':
+          description: Latest published Skill version metadata.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSkillVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Revoked'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/skills/{slug}/versions/{revision}:
+    get:
+      tags: [Skills]
+      operationId: getPublicSkillVersion
+      summary: Get metadata and file manifest for a specific immutable Skill revision
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Revision'
+      responses:
+        '200':
+          description: Immutable Skill version metadata and manifest.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSkillVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Revoked'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/skills/{slug}/versions/{revision}/bundle:
+    get:
+      tags: [Skills]
+      operationId: downloadSkillVersionBundle
+      summary: Download a whole immutable Skill version bundle (JSON or tar.gz)
+      description: |
+        Returns all files for an immutable skill revision together with its manifest hash,
+        SPDX licence, and attribution string.
+        - Permitted only when `licence.redistributable === true` (`distribution === 'hosted'`).
+        - Skills distributed as `source_fetch` or `link_only` return `403 Forbidden` with the
+          upstream source coordinates so the client can fetch directly from the publisher's repo.
+        - Revoked versions fail closed with `410 Gone` and a `RevocationInfo` payload.
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Revision'
+        - name: format
+          in: query
+          description: Response encoding (defaults to `json`, or negotiates via `Accept` header).
+          schema:
+            type: string
+            enum: [json, tar.gz]
+            default: json
+      responses:
+        '200':
+          description: Complete skill version bundle.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            X-Manifest-Sha256:
+              description: SHA-256 hex digest of the canonical skill release manifest.
+              schema:
+                type: string
+                pattern: '^[0-9a-f]{64}$'
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=31536000, immutable
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillBundleDownload'
+            application/gzip:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Skill licence does not allow server redistribution; use upstream source coordinates.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceFetchRedirectError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Revoked'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/skills/{slug}/versions/{revision}/revoke:
+    post:
+      tags: [Revocations, Skills]
+      operationId: revokePublicSkillVersion
+      summary: Revoke a published Skill revision (owner or moderator)
+      security:
+        - BearerPatOrDeviceToken: [versions:revoke]
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeVersionRequest'
+      responses:
+        '200':
+          description: Skill revision revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevocationInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /public/v1/revocations:
+    get:
+      tags: [Revocations]
+      operationId: listRevocations
+      summary: Poll recent Persona and Skill version revocations
+      description: |
+        Allows standalone engines and CLIs to detect revoked versions among locally installed
+        Personas and Skills and warn or disable them.
+      parameters:
+        - name: since
+          in: query
+          description: Return revocations recorded at or after this ISO-8601 timestamp.
+          schema:
+            type: string
+            format: date-time
+        - name: resource_type
+          in: query
+          schema:
+            type: string
+            enum: [persona, skill]
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Paginated list of revocation events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RevocationFeedItem'
+                  next_cursor:
+                    type: [string, 'null']
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/auth/device/code:
+    post:
+      tags: [Auth]
+      operationId: startDeviceAuthorization
+      summary: Start an OAuth 2.0 Device Authorization Grant (RFC 8628) for CLI / external publishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_id, scope]
+              properties:
+                client_id:
+                  type: string
+                  example: unisoul-cli
+                scope:
+                  type: string
+                  description: Space-delimited requested scopes.
+                  example: 'directory:read personas:publish skills:publish versions:revoke'
+      responses:
+        '200':
+          description: Device and user verification codes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceCodeResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /public/v1/auth/device/token:
+    post:
+      tags: [Auth]
+      operationId: pollDeviceToken
+      summary: Poll for an access token after the user completes browser verification (RFC 8628)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [grant_type, client_id, device_code]
+              properties:
+                grant_type:
+                  type: string
+                  const: urn:ietf:params:oauth:grant-type:device_code
+                client_id:
+                  type: string
+                device_code:
+                  type: string
+      responses:
+        '200':
+          description: Issued bearer token scoped to the approved permissions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceTokenResponse'
+        '400':
+          description: RFC 8628 polling state (`authorization_pending`, `slow_down`, `expired_token`, `access_denied`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  securitySchemes:
+    BearerPatOrDeviceToken:
+      type: http
+      scheme: bearer
+      bearerFormat: PAT or OAuth2 Device Access Token
+      description: |
+        Scoped bearer token issued either as a user-created Personal Access Token (`pat_...`)
+        or via the OAuth 2.0 Device Authorization Grant (`/public/v1/auth/device/*`).
+        Supported scopes: `directory:read`, `personas:publish`, `skills:publish`, `versions:revoke`.
+
+  parameters:
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+    Revision:
+      name: revision
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    Query:
+      name: q
+      in: query
+      description: Free-text search query.
+      schema:
+        type: string
+        maxLength: 200
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque pagination cursor from a previous response.
+      schema:
+        type: string
+
+  headers:
+    ETag:
+      schema:
+        type: string
+    RateLimitLimit:
+      description: Maximum requests allowed in the current window.
+      schema:
+        type: integer
+    RateLimitRemaining:
+      description: Remaining requests in the current window.
+      schema:
+        type: integer
+    RateLimitReset:
+      description: Unix epoch seconds when the rate-limit window resets.
+      schema:
+        type: integer
+    RequestId:
+      description: Correlation ID for debugging.
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: Invalid request syntax or parameters.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Unauthorized:
+      description: Missing, expired, or revoked bearer token.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Forbidden:
+      description: Insufficient token scope or resource ownership.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFound:
+      description: Resource not found or not publicly visible.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Revoked:
+      description: Requested version has been revoked and must not be installed or executed.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, revocation]
+            properties:
+              error: { $ref: '#/components/schemas/ErrorBody' }
+              revocation: { $ref: '#/components/schemas/RevocationInfo' }
+    UnprocessableEntity:
+      description: Validation, licence gate, or security scan failed.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    TooManyRequests:
+      description: Rate limit exceeded.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+        X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+        X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+        X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    ErrorBody:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details:
+          type: object
+          additionalProperties: true
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: '#/components/schemas/ErrorBody' }
+
+    SourceFetchRedirectError:
+      type: object
+      required: [error, licence]
+      properties:
+        error: { $ref: '#/components/schemas/ErrorBody' }
+        licence: { $ref: '#/components/schemas/LicenceAttribution' }
+
+    ModerationInfo:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [approved, pending_review, rejected, suspended]
+        reviewed_at:
+          type: [string, 'null']
+          format: date-time
+        reason:
+          type: [string, 'null']
+
+    ScanSummary:
+      type: object
+      required: [status, contains_scripts, finding_count]
+      properties:
+        status:
+          type: string
+          enum: [clean, flagged, blocked]
+        contains_scripts:
+          type: boolean
+        finding_count:
+          type: integer
+          minimum: 0
+        scanned_at:
+          type: [string, 'null']
+          format: date-time
+        scanner_version:
+          type: [string, 'null']
+
+    LicenceAttribution:
+      type: object
+      required: [license_spdx, redistributable, distribution, attribution]
+      properties:
+        license_spdx:
+          type: [string, 'null']
+          example: MIT
+        license_evidence:
+          type: [string, 'null']
+          description: Where the SPDX licence was detected (e.g. LICENSE file, frontmatter, README).
+        redistributable:
+          type: boolean
+          description: True when the directory may serve the whole version bundle directly.
+        distribution:
+          type: string
+          enum: [hosted, source_fetch, link_only]
+        attribution:
+          type: [string, 'null']
+          example: 'acme/seo-skills @ 9f2c1b4 skills/seo-audit/SKILL.md (MIT)'
+        source_repo_url:
+          type: [string, 'null']
+          format: uri
+        source_commit_sha:
+          type: [string, 'null']
+        source_path:
+          type: [string, 'null']
+
+    RevocationInfo:
+      type: object
+      required: [revoked]
+      properties:
+        revoked:
+          type: boolean
+        revoked_at:
+          type: [string, 'null']
+          format: date-time
+        reason_code:
+          type: [string, 'null']
+          enum: [security, licence, malware, author_request, policy, null]
+        message:
+          type: [string, 'null']
+        replacement_revision:
+          type: [integer, 'null']
+          minimum: 1
+
+    RevokeVersionRequest:
+      type: object
+      required: [reason_code]
+      properties:
+        reason_code:
+          type: string
+          enum: [security, licence, malware, author_request, policy]
+        message:
+          type: string
+          maxLength: 500
+        replacement_revision:
+          type: [integer, 'null']
+          minimum: 1
+
+    RevocationFeedItem:
+      type: object
+      required: [resource_type, slug, revision, revocation]
+      properties:
+        resource_type:
+          type: string
+          enum: [persona, skill]
+        slug: { type: string }
+        revision: { type: integer, minimum: 1 }
+        revocation: { $ref: '#/components/schemas/RevocationInfo' }
+
+    CreatorCredit:
+      type: object
+      required: [id, display_name, is_official]
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+        is_official: { type: boolean }
+
+    ForkLineage:
+      type: object
+      properties:
+        forked_from_slug: { type: [string, 'null'] }
+        forked_from_version: { type: [integer, 'null'] }
+        root_origin_slug: { type: [string, 'null'] }
+        fork_count: { type: integer, minimum: 0 }
+
+    PublicListingSummary:
+      type: object
+      required: [slug, name, official, auth_class, connect_ready, use_case_tags]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        official:
+          type: boolean
+          description: >-
+            True only when publisher_kind is `official` (the app's own company
+            publishes the MCP server). False for `unisoul_hosted` and `community`.
+        publisher_kind:
+          type: string
+          description: >-
+            Publisher label. `official`: the app's company publishes the MCP server.
+            `unisoul_hosted`: Unisoul builds and runs the connector on the vendor's
+            official API. `community`: everything else.
+          enum: [official, community, unisoul_hosted]
+        auth_class:
+          type: string
+          enum:
+            [
+              open_dcr,
+              cimd,
+              closed_oauth,
+              api_key,
+              no_auth,
+              auth_optional,
+              hosted,
+              upstream_down,
+              unknown,
+            ]
+        connect_ready: { type: boolean }
+        category: { type: [string, 'null'] }
+        use_case_tags:
+          type: array
+          items: { type: string }
+        icon_url: { type: [string, 'null'], format: uri }
+        updated_at: { type: string, format: date-time }
+
+    PublicListingDetail:
+      allOf:
+        - $ref: '#/components/schemas/PublicListingSummary'
+        - type: object
+          properties:
+            homepage_url: { type: [string, 'null'], format: uri }
+            docs_url: { type: [string, 'null'], format: uri }
+            mcp_endpoint_url: { type: [string, 'null'], format: uri }
+
+    PublicPersonaSummary:
+      type: object
+      required: [slug, name, revision, spec_version, creator, skills, apps, published_at]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        spec_version: { type: string, example: '0.1' }
+        revision: { type: integer, minimum: 1 }
+        mission_goal: { type: [string, 'null'] }
+        who_its_for: { type: [string, 'null'] }
+        outcomes:
+          type: array
+          items: { type: string }
+        skills:
+          type: array
+          items:
+            type: object
+            required: [skill_slug]
+            properties:
+              skill_slug: { type: string }
+              name: { type: [string, 'null'] }
+        apps:
+          type: array
+          items:
+            type: object
+            required: [app_slug, relation, connectable]
+            properties:
+              app_slug: { type: string }
+              relation: { type: string, enum: [requires, works_with] }
+              connectable: { type: boolean }
+              note: { type: [string, 'null'] }
+        creator: { $ref: '#/components/schemas/CreatorCredit' }
+        lineage: { $ref: '#/components/schemas/ForkLineage' }
+        moderation: { $ref: '#/components/schemas/ModerationInfo' }
+        published_at: { type: [string, 'null'], format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    PublicPersonaVersion:
+      allOf:
+        - $ref: '#/components/schemas/PublicPersonaSummary'
+        - type: object
+          required: [sha256, mission, soul, soul_md, revocation]
+          properties:
+            sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+            mission:
+              type: object
+              additionalProperties: true
+            soul:
+              type: [object, 'null']
+              additionalProperties: true
+            soul_md:
+              type: string
+              description: Portable soul.md document matching Persona Spec v0.
+            revocation: { $ref: '#/components/schemas/RevocationInfo' }
+
+    PublishPersonaRequest:
+      type: object
+      required: [spec_version, slug, name, mission, soul, skills]
+      properties:
+        spec_version: { type: string, const: '0.1' }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        mission:
+          type: object
+          additionalProperties: true
+        soul:
+          type: object
+          additionalProperties: true
+        skills:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [skill_slug]
+            properties:
+              skill_slug: { type: string }
+              revision: { type: integer, minimum: 1 }
+              reason: { type: [string, 'null'] }
+        apps:
+          type: array
+          items:
+            type: object
+            required: [app_slug, relation]
+            properties:
+              app_slug: { type: string }
+              relation: { type: string, enum: [requires, works_with] }
+              note: { type: [string, 'null'] }
+        forked_from_slug: { type: [string, 'null'] }
+        forked_from_version: { type: [integer, 'null'] }
+
+    PublicSkillSummary:
+      type: object
+      required: [slug, name, revision, publisher_kind, licence, scan, moderation]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        category: { type: [string, 'null'] }
+        revision: { type: integer, minimum: 1 }
+        publisher_kind:
+          type: string
+          enum: [official, community, by_agent_anything]
+        app_relations:
+          type: array
+          items:
+            type: object
+            required: [app_slug, relation]
+            properties:
+              app_slug: { type: string }
+              relation: { type: string, enum: [requires, works_with] }
+        licence: { $ref: '#/components/schemas/LicenceAttribution' }
+        scan: { $ref: '#/components/schemas/ScanSummary' }
+        moderation: { $ref: '#/components/schemas/ModerationInfo' }
+        lineage: { $ref: '#/components/schemas/ForkLineage' }
+        updated_at: { type: string, format: date-time }
+
+    PublicSkillVersion:
+      allOf:
+        - $ref: '#/components/schemas/PublicSkillSummary'
+        - type: object
+          required: [manifest_sha256, files, revocation]
+          properties:
+            manifest_sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+            files:
+              type: array
+              items:
+                type: object
+                required: [path, bytes, sha256, kind, mime_type]
+                properties:
+                  path: { type: string }
+                  bytes: { type: integer, minimum: 0 }
+                  sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+                  kind: { type: string, enum: [skill, script, reference, asset] }
+                  mime_type: { type: string }
+            revocation: { $ref: '#/components/schemas/RevocationInfo' }
+
+    SkillBundleDownload:
+      type: object
+      required: [slug, revision, manifest_sha256, licence, scan, files]
+      properties:
+        slug: { type: string }
+        revision: { type: integer, minimum: 1 }
+        manifest_sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        licence: { $ref: '#/components/schemas/LicenceAttribution' }
+        scan: { $ref: '#/components/schemas/ScanSummary' }
+        files:
+          type: array
+          items:
+            type: object
+            required: [path, sha256, mime_type, encoding, content]
+            properties:
+              path: { type: string }
+              sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+              mime_type: { type: string }
+              encoding: { type: string, enum: [utf-8, base64] }
+              content: { type: string }
+
+    PublishSkillRequest:
+      type: object
+      required: [slug, license_spdx, files]
+      properties:
+        slug: { type: string }
+        license_spdx:
+          type: string
+          description: Recognised open-source SPDX identifier (validated against the community licence gate).
+          example: MIT
+        category: { type: [string, 'null'] }
+        files:
+          type: array
+          minItems: 1
+          maxItems: 32
+          items:
+            type: object
+            required: [path, content]
+            properties:
+              path: { type: string }
+              content: { type: string }
+        forked_from_slug: { type: [string, 'null'] }
+        forked_from_version: { type: [integer, 'null'] }
+
+    DeviceCodeResponse:
+      type: object
+      required: [device_code, user_code, verification_uri, expires_in, interval]
+      properties:
+        device_code: { type: string }
+        user_code: { type: string, example: WDJB-MJHT }
+        verification_uri: { type: string, format: uri }
+        verification_uri_complete: { type: string, format: uri }
+        expires_in: { type: integer, example: 600 }
+        interval: { type: integer, example: 5 }
+
+    DeviceTokenResponse:
+      type: object
+      required: [access_token, token_type, scope, expires_in]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, const: Bearer }
+        scope: { type: string }
+        expires_in: { type: integer }

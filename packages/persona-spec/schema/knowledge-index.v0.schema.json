@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:persona-spec:v0:knowledge-index.schema.json",
+  "title": "Persona Knowledge Index (Knowledge Spec v0)",
+  "description": "Parsed form of KNOWLEDGE.md. YAML frontmatter holds knowledge_spec, persona, title, updated, and an optional entries count. items are read from the Markdown body (one bullet per entry). The index is what a host injects when a persona is applied. Full entries load on demand.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["knowledge_spec", "persona", "title", "updated", "items"],
+  "$comment": "Injected index token cap is 1500 estimated tokens, where estimated tokens = ceil(characters / 4). Over the cap, injection keeps supported and testing entries plus per-category counts for everything else.",
+  "properties": {
+    "knowledge_spec": {
+      "type": "string",
+      "const": "0.1"
+    },
+    "persona": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Persona slug this index belongs to."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "entries": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "When present, must equal the number of items parsed from the body."
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "injectedTokenCap": {
+      "const": 1500,
+      "description": "Maximum estimated tokens for the index injected on persona apply. Estimator: ceil(characters / 4)."
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "path", "id", "status", "category"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative Markdown path, for example knowledge/content/refresh-before-writing-new.md."
+        },
+        "id": { "type": "string", "minLength": 3 },
+        "status": {
+          "type": "string",
+          "enum": ["untested", "testing", "supported", "mixed", "refuted", "superseded"]
+        },
+        "category": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string" },
+        "review_by": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

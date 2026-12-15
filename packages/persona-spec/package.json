@@ -1,0 +1,60 @@
+{
+  "name": "@unisoul-ai/persona-spec",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Portable Persona specification v0: types, JSON Schema, soul.md and Knowledge Spec v0 parsers, deterministic hashing, and host-neutral checklist rules.",
+  "license": "Apache-2.0",
+  "author": "Unisoul",
+  "homepage": "https://github.com/unisoul-ai/unisoul/tree/main/packages/persona-spec#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unisoul-ai/unisoul.git",
+    "directory": "packages/persona-spec"
+  },
+  "bugs": {
+    "url": "https://github.com/unisoul-ai/unisoul/issues"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./knowledge-reference": {
+      "types": "./dist/knowledge-reference.d.ts",
+      "import": "./dist/knowledge-reference.js"
+    },
+    "./schema/persona.v0.schema.json": "./schema/persona.v0.schema.json",
+    "./schema/knowledge-entry.v0.schema.json": "./schema/knowledge-entry.v0.schema.json",
+    "./schema/knowledge-index.v0.schema.json": "./schema/knowledge-index.v0.schema.json"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "fixtures",
+    "SPEC.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

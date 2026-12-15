@@ -1,0 +1,80 @@
+{
+  "items": [
+    {
+      "slug": "release-notes-writer",
+      "name": "Release notes writer",
+      "description": "Turn merged pull requests into short, plain release notes.",
+      "category": "writing",
+      "revision": 3,
+      "publisher_kind": "by_agent_anything",
+      "app_relations": [
+        {
+          "app_slug": "notion",
+          "relation": "works_with"
+        }
+      ],
+      "licence": {
+        "license_spdx": "MIT",
+        "license_evidence": "frontmatter",
+        "redistributable": true,
+        "distribution": "hosted",
+        "attribution": "Unisoul fixture skill (MIT)",
+        "source_repo_url": null,
+        "source_commit_sha": null,
+        "source_path": null
+      },
+      "scan": {
+        "status": "clean",
+        "contains_scripts": false,
+        "finding_count": 0,
+        "scanned_at": "2026-12-01T00:00:00.000Z",
+        "scanner_version": "skills-core@0"
+      },
+      "moderation": {
+        "status": "approved",
+        "reviewed_at": "2026-12-01T00:00:00.000Z",
+        "reason": null
+      },
+      "lineage": {
+        "forked_from_slug": null,
+        "forked_from_version": null,
+        "root_origin_slug": null,
+        "fork_count": 0
+      },
+      "updated_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "slug": "competitor-scan",
+      "name": "Competitor scan",
+      "description": "List what rival pages changed since last week.",
+      "category": "research",
+      "revision": 1,
+      "publisher_kind": "community",
+      "app_relations": [],
+      "licence": {
+        "license_spdx": "Apache-2.0",
+        "license_evidence": "LICENSE file",
+        "redistributable": false,
+        "distribution": "source_fetch",
+        "attribution": "example-org/marketing-skills @ 4f1c2a9 competitor-scan/SKILL.md (Apache-2.0)",
+        "source_repo_url": "https://github.com/example-org/marketing-skills",
+        "source_commit_sha": "4f1c2a9e8d7b6c5a4f3e2d1c0b9a8f7e6d5c4b3a",
+        "source_path": "competitor-scan/SKILL.md"
+      },
+      "scan": {
+        "status": "clean",
+        "contains_scripts": false,
+        "finding_count": 0,
+        "scanned_at": "2026-12-01T00:00:00.000Z",
+        "scanner_version": "skills-core@0"
+      },
+      "moderation": {
+        "status": "approved",
+        "reviewed_at": "2026-12-01T00:00:00.000Z",
+        "reason": null
+      },
+      "updated_at": "2026-12-01T00:00:00.000Z"
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,45 @@
+{
+  "slug": "release-notes-writer",
+  "revision": 3,
+  "manifest_sha256": "4de2fd187caf5d7ca169a53f8cea0120dc3ea87f494cc5e7146c003eac7e032d",
+  "licence": {
+    "license_spdx": "MIT",
+    "license_evidence": "frontmatter",
+    "redistributable": true,
+    "distribution": "hosted",
+    "attribution": "Unisoul fixture skill (MIT)",
+    "source_repo_url": null,
+    "source_commit_sha": null,
+    "source_path": null
+  },
+  "scan": {
+    "status": "clean",
+    "contains_scripts": false,
+    "finding_count": 0,
+    "scanned_at": "2026-12-01T00:00:00.000Z",
+    "scanner_version": "skills-core@0"
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "4798f15e3e8e1051096a56b3c112c83e779180792765dca636a463b6a92ab312",
+      "mime_type": "text/markdown",
+      "encoding": "utf-8",
+      "content": "---\nname: Release notes writer\ndescription: Turn merged pull requests into short, plain release notes grouped by what changed for users.\nlicense: MIT\n---\n\n# Release notes writer\n\n1. Collect the merged pull requests since the last release.\n2. Group them by what changed for users: new, improved, fixed.\n3. Write one plain sentence per change. Leave out internal refactors.\n"
+    },
+    {
+      "path": "assets/icon.png",
+      "sha256": "76576d0f1c92d7b95408255c17b48ab95a1185ecda91e38f4a77dd0d38dab349",
+      "mime_type": "image/png",
+      "encoding": "base64",
+      "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBoLLV9gAAAABJRU5ErkJggg=="
+    },
+    {
+      "path": "references/template.md",
+      "sha256": "d4edc79520a5131f7ebc73e4d9f913575cee65537e9e6f450de5df4a72682d45",
+      "mime_type": "text/markdown",
+      "encoding": "utf-8",
+      "content": "## New\n\n- \n\n## Improved\n\n- \n\n## Fixed\n\n- \n"
+    }
+  ]
+}

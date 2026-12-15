@@ -1,0 +1,18 @@
+{
+  "slug": "notion",
+  "name": "Notion",
+  "description": "Pages, databases and docs for notes and planning.",
+  "official": true,
+  "auth_class": "open_dcr",
+  "connect_ready": true,
+  "category": "productivity",
+  "use_case_tags": [
+    "docs",
+    "project-management"
+  ],
+  "icon_url": "https://www.unisoul.ai/icons/notion.svg",
+  "updated_at": "2026-12-01T00:00:00.000Z",
+  "homepage_url": "https://www.notion.so",
+  "docs_url": "https://developers.notion.com/docs/mcp",
+  "mcp_endpoint_url": "https://mcp.notion.com/mcp"
+}

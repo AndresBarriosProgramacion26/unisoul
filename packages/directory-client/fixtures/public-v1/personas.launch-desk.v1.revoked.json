@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "revoked",
+    "message": "launch-desk revision 1 was revoked."
+  },
+  "revocation": {
+    "revoked": true,
+    "revoked_at": "2026-11-25T00:00:00.000Z",
+    "reason_code": "author_request",
+    "message": "Replaced by revision 2.",
+    "replacement_revision": 2
+  }
+}

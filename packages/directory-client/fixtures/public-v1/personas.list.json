@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "slug": "launch-desk",
+      "name": "Launch Desk",
+      "description": "Plans and runs small product launches.",
+      "spec_version": "0.1",
+      "revision": 2,
+      "mission_goal": "Ship each product launch with a clear story and one measured result.",
+      "who_its_for": "A solo founder or small product team",
+      "outcomes": [
+        "Every launch has a dated plan",
+        "Release notes go out the same day"
+      ],
+      "skills": [
+        {
+          "skill_slug": "release-notes-writer",
+          "name": "Release notes writer"
+        },
+        {
+          "skill_slug": "competitor-scan",
+          "name": "Competitor scan"
+        }
+      ],
+      "apps": [
+        {
+          "app_slug": "notion",
+          "relation": "works_with",
+          "connectable": true,
+          "note": "The launch checklist lives here."
+        }
+      ],
+      "creator": {
+        "id": "creator-unisoul",
+        "display_name": "Unisoul",
+        "is_official": true
+      },
+      "lineage": {
+        "forked_from_slug": null,
+        "forked_from_version": null,
+        "root_origin_slug": null,
+        "fork_count": 0
+      },
+      "moderation": {
+        "status": "approved",
+        "reviewed_at": "2026-12-01T00:00:00.000Z",
+        "reason": null
+      },
+      "published_at": "2026-12-01T00:00:00.000Z",
+      "updated_at": "2026-12-01T00:00:00.000Z"
+    }
+  ],
+  "next_cursor": null
+}
