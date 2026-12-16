@@ -4,7 +4,7 @@ Thanks for helping out. Bug reports, ideas and pull requests are all welcome.
 
 ## Development setup
 
-You need Node 22.14.0 (see [`.node-version`](.node-version); 22.14 or newer works) and pnpm 10.33 or newer. With [corepack](https://nodejs.org/api/corepack.html) enabled, `corepack enable` picks up the pinned pnpm version automatically.
+You need Node 22.16.0 (see [`.node-version`](.node-version); 22.16 or newer works) and pnpm 10.33 or newer. With [corepack](https://nodejs.org/api/corepack.html) enabled, `corepack enable` picks up the pinned pnpm version automatically.
 
 ```sh
 git clone https://github.com/unisoul-ai/unisoul.git
@@ -42,6 +42,7 @@ node packages/cli/dist/bin.js --help
 | `packages/knowledge`        | Knowledge files for a Persona, with secret detection.                                                                    |
 | `packages/directory-client` | Read-only client for the public Unisoul directory API (`https://api.unisoul.ai/public/v1`).                              |
 | `packages/engine`           | Create, read, update, validate and pin skills for local Personas.                                                        |
+| `packages/memory`           | Shared Agent memory: records, revisions, links, sprints, search, a SQLite store and the memory tools.                    |
 | `packages/mcp-local`        | A local stdio MCP server over the engine.                                                                                |
 | `packages/cli`              | The `unisoul` command line.                                                                                              |
 | `docs/api`                  | OpenAPI description of the public directory API.                                                                         |
