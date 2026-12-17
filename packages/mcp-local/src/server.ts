@@ -17,6 +17,8 @@ import {
   MEMORY_DB_FILE,
   MEMORY_LIMITS,
   SqliteMemoryStore,
+  isDefaultMemoryDbPath,
+  isUnderUnisoulHome,
   type MemoryActor,
   type MemoryStore,
 } from '@unisoul-ai/memory';
@@ -121,8 +123,13 @@ export function createLocalMcpServer(options: LocalMcpServerOptions = {}): Local
     ...(options.fetch ? { fetch: options.fetch } : {}),
     memory: () => {
       if (!memory) {
+        const memoryPath = config.memoryDb ?? join(config.home, MEMORY_DB_FILE);
         memory = new SqliteMemoryStore({
-          path: config.memoryDb ?? join(config.home, MEMORY_DB_FILE),
+          path: memoryPath,
+          // Owner-only inside the library root; a chosen path elsewhere is left alone.
+          privateFiles:
+            isUnderUnisoulHome(memoryPath, { UNISOUL_HOME: config.home }) ||
+            isDefaultMemoryDbPath(memoryPath),
           ...(config.memoryWebBaseUrl ? { webBaseUrl: config.memoryWebBaseUrl } : {}),
         });
         openedMemory = true;
